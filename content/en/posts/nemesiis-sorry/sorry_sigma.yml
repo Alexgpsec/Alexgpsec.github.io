@@ -1,0 +1,49 @@
+# Rules for the NemesIIS worm / Sorry ransomware (.sorry1). Not tested in a SIEM: validate fields and false positives.
+title: IIS Spawns Tools Used by the Sorry Worm
+id: 5b0f4c52-7f0e-4f0f-9d0b-2f6a1c7e3a01
+status: experimental
+description: w3wp.exe creates scheduled tasks, queries the user or runs MSBuild
+author: Alexgpsec
+date: 2026-12-30
+tags: [attack.t1190, attack.t1053.005, attack.t1134.001]
+logsource: {category: process_creation, product: windows}
+detection:
+  selection:
+    ParentImage|endswith: '\w3wp.exe'
+    Image|endswith: ['\schtasks.exe', '\whoami.exe', '\MSBuild.exe']
+  condition: selection
+falsepositives: [Web applications that manage scheduled tasks or build projects]
+level: high
+---
+title: MSBuild Runs the Sorry DeviceHealth Project
+id: 5b0f4c52-7f0e-4f0f-9d0b-2f6a1c7e3a02
+status: experimental
+description: MSBuild builds a project inside ProgramData\DeviceHealth_
+author: Alexgpsec
+date: 2026-12-30
+tags: [attack.t1127.001]
+logsource: {category: process_creation, product: windows}
+detection:
+  selection:
+    Image|endswith: '\MSBuild.exe'
+    CommandLine|contains: '\ProgramData\DeviceHealth_'
+  condition: selection
+falsepositives: [None known]
+level: critical
+---
+title: Sorry Worm Control Files
+id: 5b0f4c52-7f0e-4f0f-9d0b-2f6a1c7e3a03
+status: experimental
+description: Creation of wdi_*, nemesis_url or DeviceHealth_ files
+author: Alexgpsec
+date: 2026-12-30
+tags: [attack.t1036.005, attack.t1486]
+logsource: {category: file_event, product: windows}
+detection:
+  control:
+    TargetFilename|endswith: ['\wdi_cache.tmp', '\wdi_host.lock', '\wdi_host.sys', '\wdi_host.rdy', '.sorry1']
+  folder:
+    TargetFilename|contains: ['\nemesis_url\main_', '\ProgramData\DeviceHealth_']
+  condition: control or folder
+falsepositives: [None known]
+level: critical
