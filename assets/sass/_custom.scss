@@ -431,3 +431,26 @@ html.dark #totop, html.light #totop {
   background-color: var(--bg-panel);
   box-shadow: 0 0 10px rgba(var(--glow-rgb), 0.25);
 }
+
+// ---- Layout width --------------------------------------------------
+// The theme fixes the column at 720px. Use 80% of the viewport instead;
+// phones and tablets (<= 768px) keep the theme's full-width layout.
+
+@media screen and (min-width: 769px) {
+  .wrapper,
+  .navbar {
+    box-sizing: border-box;
+    width: 80%;
+    max-width: 80%;
+  }
+
+  .wrapper {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  // Let code use the full block instead of a centered 50rem column
+  pre > code {
+    max-width: none;
+  }
+}
